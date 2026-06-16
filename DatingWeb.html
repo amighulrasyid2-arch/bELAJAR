@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Soalan serius tak jawab aku merajuk </title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+body {
+  min-height: 100vh;
+  background: #fff8f0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  overflow-x: hidden;
+}
+
+.page {
+  display: none;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.page.active { display: flex; }
+
+/* ---- shared ---- */
+.tag {
+  display: inline-block;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 6px 14px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.mascot { font-size: 72px; margin-bottom: 0.5rem; animation: bounce 2s ease-in-out infinite; }
+@keyframes bounce {
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-10px);}
+}
+.big-q {
+  font-size: clamp(28px, 7vw, 44px);
+  font-weight: 800;
+  color: #c0392b;
+  line-height: 1.2;
+  margin-bottom: 0.4rem;
+}
+.sub { font-size: 14px; color: #888; margin-bottom: 1.5rem; }
+
+/* ---- page 1 ---- */
+#p1 { background: linear-gradient(160deg,#fff5f7 0%,#fff0e8 100%); }
+#yes-btn {
+  padding: 18px 56px;
+  font-size: 22px;
+  font-weight: 700;
+  border-radius: 999px;
+  border: none;
+  background: #e8355a;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(232,53,90,0.35);
+  transition: transform 0.15s, box-shadow 0.15s;
+  margin-top: 1rem;
+}
+#yes-btn:hover { transform: scale(1.07); box-shadow: 0 8px 30px rgba(232,53,90,0.45); }
+#yes-btn:active { transform: scale(0.97); }
+#no-btn {
+  padding: 18px 56px;
+  font-size: 22px;
+  font-weight: 700;
+  border-radius: 999px;
+  border: none;
+  background: #e8a020;
+  color: #fff;
+  cursor: not-allowed;
+  position: fixed;
+  z-index: 999;
+  user-select: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+/* ---- page 2 ---- */
+#p2 { background: linear-gradient(160deg,#fff8f0 0%,#fff5f7 100%); }
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  margin: 1rem 0 1.5rem;
+}
+.food-card {
+  background: #fff;
+  border: 2px solid #eee;
+  border-radius: 14px;
+  padding: 18px 8px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.food-card:hover { transform: scale(1.04); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.food-card.selected {
+  border-color: #e8355a;
+  background: #fff5f7;
+  box-shadow: 0 4px 20px rgba(232,53,90,0.18);
+}
+.food-card .food-emoji { font-size: 36px; }
+.food-card .food-name { font-size: 14px; font-weight: 600; color: #333; }
+#next-btn {
+  padding: 16px 48px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 999px;
+  border: none;
+  background: #e8355a;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(232,53,90,0.3);
+  transition: transform 0.1s, opacity 0.2s;
+}
+#next-btn:hover { transform: scale(1.05); }
+#next-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* ---- page 3 ---- */
+#p3 { background: linear-gradient(160deg,#fffbf5 0%,#fff5f9 100%); }
+.date-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.08);
+  text-align: left;
+  margin-bottom: 1.5rem;
+}
+.date-card label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 6px;
+}
+.date-card input[type="date"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #eee;
+  border-radius: 10px;
+  font-size: 16px;
+  color: #333;
+  background: #fafafa;
+  margin-bottom: 1rem;
+  outline: none;
+}
+.date-card input[type="date"]:focus { border-color: #e8355a; }
+.time-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid #eee;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  font-size: 15px;
+  color: #333;
+  transition: border-color 0.15s, background 0.15s;
+  background: #fafafa;
+}
+.time-option:hover { background: #fff5f7; border-color: #e8355a; }
+.time-option.selected { background: #fff0c8; border-color: #e8a020; font-weight: 600; }
+.time-option .t-time { font-weight: 700; color: #e8355a; min-width: 60px; }
+.time-option.selected .t-time { color: #c07000; }
+#confirm-btn {
+  padding: 16px 48px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 999px;
+  border: none;
+  background: #e8355a;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(232,53,90,0.3);
+  transition: transform 0.1s, opacity 0.2s;
+}
+#confirm-btn:hover { transform: scale(1.05); }
+#confirm-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* ---- page 4 ---- */
+#p4 { background: linear-gradient(160deg,#fff5f7 0%,#fff8f0 100%); }
+.its-a-date-title {
+  font-size: 40px;
+  font-weight: 800;
+  color: #c0392b;
+  margin-bottom: 0.5rem;
+}
+.its-a-date-sub {
+  font-size: 16px;
+  color: #555;
+  max-width: 320px;
+  line-height: 1.6;
+  margin-bottom: 0.4rem;
+}
+.ps {
+  font-size: 12px;
+  color: #aaa;
+  font-style: italic;
+  margin-bottom: 1.5rem;
+  max-width: 300px;
+}
+.summary-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.08);
+  text-align: left;
+  margin-bottom: 1.5rem;
+}
+.summary-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+.summary-row:last-child { margin-bottom: 0; }
+.summary-icon { font-size: 22px; margin-top: 2px; }
+.summary-label { font-size: 11px; font-weight: 700; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
+.summary-value { font-size: 17px; font-weight: 700; color: #c0392b; }
+.summary-sub { font-size: 14px; color: #555; }
+#copy-btn {
+  width: 100%;
+  max-width: 360px;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 999px;
+  border: none;
+  background: #e8355a;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(232,53,90,0.3);
+  transition: transform 0.1s;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#copy-btn:hover { transform: scale(1.03); }
+
+/* floating hearts */
+.heart-float {
+  position: fixed;
+  pointer-events: none;
+  animation: floatUp linear forwards;
+  z-index: 9999;
+}
+@keyframes floatUp {
+  0%{transform:translateY(0) scale(0.8);opacity:0.85;}
+  100%{transform:translateY(-110vh) scale(1.2);opacity:0;}
+}
+.bg-heart {
+  position: fixed;
+  pointer-events: none;
+  opacity: 0.12;
+  animation: bgFloat linear infinite;
+  z-index: 0;
+}
+@keyframes bgFloat {
+  0%{transform:translateY(110vh);}
+  100%{transform:translateY(-20vh);}
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div class="page active" id="p1">
+  <div class="mascot">😇</div>
+  <div class="tag">No pressure but... please say yes 🙏</div>
+  <div class="big-q">Nak tak hawa keluar<br>date with meo ?</div>
+  <button id="yes-btn" onclick="goToPage2()">Yes 💕</button>
+  <button id="no-btn">No</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="p2">
+  <div class="mascot">😈</div>
+  <div class="tag"> me selalu lapar sebenarnya 🍔</div>
+  <div class="big-q">You rasa kita nak makan apa?</div>
+  <div class="sub">(pick as many as you want, no judgement (kot?))</div>
+  <div class="food-grid">
+    <div class="food-card" onclick="toggleFood(this,'Pizza')"><span class="food-emoji">🍕</span><span class="food-name">Pizza</span></div>
+    <div class="food-card" onclick="toggleFood(this,'Sushi')"><span class="food-emoji">🍣</span><span class="food-name">Sushi</span></div>
+    <div class="food-card" onclick="toggleFood(this,'Burgers')"><span class="food-emoji">🍔</span><span class="food-name">Burgers</span></div>
+    <div class="food-card" onclick="toggleFood(this,'Pasta')"><span class="food-emoji">🍝</span><span class="food-name">Pasta</span></div>
+    <div class="food-card" onclick="toggleFood(this,'Tacos')"><span class="food-emoji">🌮</span><span class="food-name">Tacos</span></div>
+    <div class="food-card" onclick="toggleFood(this,'Ramen')"><span class="food-emoji">🍜</span><span class="food-name">Ramen</span></div>
+  </div>
+  <button id="next-btn" disabled onclick="goToPage3()">this one! →</button>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="p3">
+  <div class="mascot">📅</div>
+  <div class="tag">Lock it in hawa hihi 🗓</div>
+  <div class="big-q">So... when are you free?</div>
+  <div class="date-card">
+    <label>Pick a Day hawa</label>
+    <input type="date" id="date-input" oninput="checkPage3()"/>
+    <label>What Time? 😍</label>
+    <div class="time-option" onclick="selectTime(this,'6:00 PM')">
+      <span class="t-time">6:00 PM</span><span>🥘 — eating with nenek</span>
+    </div>
+    <div class="time-option" onclick="selectTime(this,'7:30 PM')">
+      <span class="t-time">7:30 PM</span><span>😎 — certified rizz hour</span>
+    </div>
+    <div class="time-option" onclick="selectTime(this,'9:00 PM')">
+      <span class="t-time">9:00 PM</span><span>😈 — late night mode barbar HAHAH</span>
+    </div>
+  </div>
+  <button id="confirm-btn" disabled onclick="goToPage4()">lock it in 🔒</button>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="p4">
+  <div class="tag">We actually did it 🎊</div>
+  <div class="its-a-date-title">It's a date! 🧡</div>
+  <div class="its-a-date-sub" id="date-confirm-text"></div>
+  <div class="ps">p.s. normal people text. i made a website for you. no big deal.</div>
+  <div class="summary-card">
+    <div class="summary-row">
+      <div class="summary-icon">🗓</div>
+      <div>
+        <div class="summary-label">When</div>
+        <div class="summary-value" id="sum-date"></div>
+        <div class="summary-sub" id="sum-time"></div>
+      </div>
+    </div>
+    <div class="summary-row">
+      <div class="summary-icon">🍽️</div>
+      <div>
+        <div class="summary-label">Food</div>
+        <div class="summary-sub" id="sum-food"></div>
+      </div>
+    </div>
+  </div>
+  <button id="copy-btn" onclick="copyPlan()">📋 Copy plan &amp; text me</button>
+</div>
+
+<script>
+// --- Page 1 ---
+const noBtn = document.getElementById('no-btn');
+function placeNo() {
+  const bw = noBtn.offsetWidth || 160, bh = noBtn.offsetHeight || 60;
+  const x = Math.random() * (window.innerWidth - bw - 10) + 5;
+  const y = Math.random() * (window.innerHeight - bh - 10) + 5;
+  noBtn.style.left = x + 'px';
+  noBtn.style.top = y + 'px';
+}
+setTimeout(placeNo, 100);
+noBtn.addEventListener('mousemove', placeNo);
+noBtn.addEventListener('touchstart', e => { e.preventDefault(); placeNo(); });
+noBtn.addEventListener('click', e => { e.preventDefault(); placeNo(); });
+
+function goToPage2() {
+  showPage('p2');
+  launchHearts(12);
+}
+
+// --- Page 2 ---
+let selectedFoods = [];
+function toggleFood(el, name) {
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    selectedFoods.push(name);
+  } else {
+    selectedFoods = selectedFoods.filter(f => f !== name);
+  }
+  document.getElementById('next-btn').disabled = selectedFoods.length === 0;
+}
+function goToPage3() {
+  if (selectedFoods.length === 0) return;
+  showPage('p3');
+}
+
+// --- Page 3 ---
+let selectedTime = '';
+function selectTime(el, t) {
+  document.querySelectorAll('.time-option').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTime = t;
+  checkPage3();
+}
+function checkPage3() {
+  const d = document.getElementById('date-input').value;
+  document.getElementById('confirm-btn').disabled = !(d && selectedTime);
+}
+function goToPage4() {
+  const raw = document.getElementById('date-input').value;
+  if (!raw || !selectedTime) return;
+  const [y,m,d] = raw.split('-').map(Number);
+  const dateObj = new Date(y, m-1, d);
+  const dayName = dateObj.toLocaleDateString('en-US',{weekday:'long'});
+  const monthName = dateObj.toLocaleDateString('en-US',{month:'long'});
+  const dayNum = dateObj.getDate();
+  const suffix = ['th','st','nd','rd'][Math.min(dayNum % 10 < 4 && (dayNum < 11 || dayNum > 13) ? dayNum % 10 : 0, 3)];
+  const formattedDate = `${dayName}, ${monthName} ${dayNum}${suffix}`;
+
+  document.getElementById('date-confirm-text').textContent =
+    `cool cool cool. ${selectedTime}. pretending i'm not freaking out rn 😅`;
+  document.getElementById('sum-date').textContent = formattedDate;
+  document.getElementById('sum-time').textContent = `at ${selectedTime}`;
+  document.getElementById('sum-food').textContent = selectedFoods.join(', ');
+  showPage('p4');
+  launchHearts(40);
+}
+
+// --- Page 4 ---
+function copyPlan() {
+  const txt = `It's a date! 🧡\n\n📅 ${document.getElementById('sum-date').textContent}\n⏰ ${document.getElementById('sum-time').textContent}\n🍽️ ${document.getElementById('sum-food').textContent}\n\np.s. i made a whole website for this. no big deal.`;
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => { btn.innerHTML = '📋 Copy plan &amp; text me'; }, 2000);
+  });
+}
+
+// --- Helpers ---
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function launchHearts(count) {
+  const emojis = ['💖','💗','💓','💕','🌸','✨','🌹','🎀'];
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'heart-float';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = (Math.random() * 95 + 2) + 'vw';
+      h.style.bottom = '-60px';
+      h.style.fontSize = (14 + Math.random() * 22) + 'px';
+      h.style.animationDuration = (2.5 + Math.random() * 2.5) + 's';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 5500);
+    }, i * 100);
+  }
+}
+
+// Background floaties
+const bgE = ['💕','🌸','✨','💖'];
+for (let i = 0; i < 12; i++) {
+  const h = document.createElement('div');
+  h.className = 'bg-heart';
+  h.textContent = bgE[i % bgE.length];
+  h.style.left = (Math.random() * 95 + 2) + '%';
+  h.style.fontSize = (12 + Math.random() * 14) + 'px';
+  h.style.animationDuration = (9 + Math.random() * 9) + 's';
+  h.style.animationDelay = (-Math.random() * 15) + 's';
+  document.body.appendChild(h);
+}
+</script>
+</body>
+</html>
